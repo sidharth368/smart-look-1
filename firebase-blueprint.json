@@ -1,0 +1,183 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile stored after authentication",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user ID" },
+        "name": { "type": "string", "description": "Full name" },
+        "email": { "type": "string", "format": "email", "description": "Email address" },
+        "emailVerified": { "type": "boolean", "description": "Whether the user's email is verified" },
+        "authProvider": { "type": "string", "enum": ["google", "email"], "description": "Authentication method used" },
+        "role": { "type": "string", "enum": ["admin", "user"], "description": "User authorization role" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "ISO timestamp of registration" }
+      },
+      "required": ["uid", "name", "email", "emailVerified", "authProvider", "createdAt"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "User shopping cart storage",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner's user ID" },
+        "items": {
+          "type": "array",
+          "description": "List of items in the cart",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "size": { "type": "string" },
+              "quantity": { "type": "integer" }
+            },
+            "required": ["productId", "size", "quantity"]
+          }
+        }
+      },
+      "required": ["userId", "items"]
+    },
+    "Wishlist": {
+      "title": "Wishlist",
+      "description": "User's wishlist of product IDs",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner's user ID" },
+        "productIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Array of product IDs in the wishlist"
+        }
+      },
+      "required": ["userId", "productIds"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Order registry record",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "description": "Unique Order ID" },
+        "userId": { "type": "string", "description": "Customer user ID" },
+        "customerDetails": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "description": "Recipient full name" },
+            "phone": { "type": "string", "description": "Recipient contact phone number" },
+            "email": { "type": "string", "format": "email", "description": "Recipient email" },
+            "address": { "type": "string", "description": "Recipient delivery address" }
+          },
+          "required": ["name", "phone", "email", "address"]
+        },
+        "items": {
+          "type": "array",
+          "description": "Ordered items and attributes",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "name": { "type": "string" },
+              "size": { "type": "string" },
+              "quantity": { "type": "integer" },
+              "price": { "type": "number" }
+            },
+            "required": ["productId", "name", "size", "quantity", "price"]
+          }
+        },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Processing", "Confirmed", "Not Confirmed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "userId", "customerDetails", "items", "totalAmount", "status", "createdAt"]
+    },
+    "Mail": {
+      "title": "Mail",
+      "description": "Email triggered via Firebase Trigger Email extension",
+      "type": "object",
+      "properties": {
+        "to": { "type": "string", "format": "email", "description": "Recipient email" },
+        "message": {
+          "type": "object",
+          "properties": {
+            "subject": { "type": "string" },
+            "html": { "type": "string" }
+          },
+          "required": ["subject", "html"]
+        }
+      },
+      "required": ["to", "message"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Customer contact inquiry message",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "description": "Unique Message ID" },
+        "name": { "type": "string", "description": "Sender name" },
+        "email": { "type": "string", "format": "email", "description": "Sender email" },
+        "phone": { "type": "string", "description": "Sender phone" },
+        "subject": { "type": "string", "description": "Inquiry subject" },
+        "content": { "type": "string", "description": "Message content" },
+        "isRead": { "type": "boolean", "description": "Whether read by admin" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "ISO timestamp of creation" }
+      },
+      "required": ["messageId", "name", "email", "content", "isRead", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer purchase history ledger profile",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "description": "Unique Customer ID" },
+        "name": { "type": "string", "description": "Full name" },
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "email": { "type": "string", "format": "email", "description": "Email address" },
+        "orders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "orderId": { "type": "string" },
+              "totalAmount": { "type": "number" },
+              "createdAt": { "type": "string", "format": "date-time" }
+            },
+            "required": ["orderId", "totalAmount", "createdAt"]
+          }
+        },
+        "totalSpent": { "type": "number" },
+        "lastOrderTimestamp": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "name", "phone", "email", "orders", "totalSpent", "lastOrderTimestamp", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Collection of registered user profiles"
+    },
+    "/carts/{userId}": {
+      "schema": "Cart",
+      "description": "Collection of shopping carts, indexed by user ID"
+    },
+    "/wishlists/{userId}": {
+      "schema": "Wishlist",
+      "description": "Collection of user wishlists, indexed by user ID"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Collection of orders"
+    },
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Collection of customer contact messages"
+    },
+    "/mail/{mailId}": {
+      "schema": "Mail",
+      "description": "Collection of emails to be sent by Trigger Email extension"
+    },
+    "/customers/{customerId}": {
+      "schema": "Customer",
+      "description": "Collection of customer purchase history ledgers"
+    }
+  }
+}

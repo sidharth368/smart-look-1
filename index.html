@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dhiman Garments — Timeless Sartorial Legacies</title>
+    <!-- Gracefully silence benign Vite HMR websocket connection errors in the dev environment -->
+    <script>
+      window.addEventListener('unhandledrejection', function(event) {
+        const msg = event.reason && (event.reason.message || event.reason.toString());
+        if (msg && (
+          msg.includes('WebSocket') || 
+          msg.includes('websocket') || 
+          msg.includes('Vite') || 
+          msg.includes('vite')
+        )) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      });
+      window.addEventListener('error', function(event) {
+        const msg = event.message || '';
+        if (msg.includes('WebSocket') || msg.includes('websocket') || msg.includes('vite') || msg.includes('Vite')) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }, true);
+    </script>
+    <!-- Premium Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Sans-serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

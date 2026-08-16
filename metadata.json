@@ -1,0 +1,6 @@
+{
+  "name": "Dhiman Garments",
+  "description": "Premium full-stack clothing storefront with secure customer accounts, persistent cart/wishlist, administrative panel, and custom WhatsApp order integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

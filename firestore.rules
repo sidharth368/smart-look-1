@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Connection Verification
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // 3. Primitive Definitions & Hardened Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && 
+             ((request.auth.token.keys().contains('email') && 
+               request.auth.token.email.matches('(?i)^sidharthdhiman08@gmail\\.com$')) ||
+              (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'));
+    }
+
+    // 4. Collection Access Definitions
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+                    && incoming().uid == request.auth.uid
+                    && incoming().name is string
+                    && incoming().email is string
+                    && incoming().emailVerified is bool
+                    && incoming().createdAt is string;
+      allow update: if (isOwner(userId)
+                    && incoming().uid == existing().uid
+                    && incoming().createdAt == existing().createdAt
+                    && (!incoming().keys().hasAny(['role']) || (existing().keys().hasAny(['role']) && incoming().role == existing().role || incoming().role == 'user')))
+                    || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if true; // Guest and registered user checkout is allowed
+      allow update, delete: if isAdmin();
+    }
+
+    match /messages/{messageId} {
+      allow create: if true; // Anyone can send a message/inquiry
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /mail/{mailId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /carts/{userId} {
+      allow get, write: if isOwner(userId) || isAdmin();
+    }
+
+    match /wishlists/{userId} {
+      allow get, write: if isOwner(userId) || isAdmin();
+    }
+
+    match /customers/{customerId} {
+      allow get: if isOwner(customerId) || isAdmin();
+      allow create, update: if isAdmin() || isOwner(customerId) || customerId.startsWith('guest_');
+      allow delete: if isAdmin();
+    }
+  }
+}
